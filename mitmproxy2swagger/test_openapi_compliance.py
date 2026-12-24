@@ -44,6 +44,15 @@ def test_mitmproxy2swagger_compliance_from_har_file_with_headers():
     validate(data)
 
 
+def test_mitmproxy2swagger_compliance_from_non_json_error_har_file():
+    data = mitmproxy2swagger_e2e_test(
+        "testdata/non_json_error_har.har",
+        "https://httpbin.org/",
+    )
+    assert data is not None
+    validate(data)
+
+
 def test_mitmproxy2swagger_compliance_from_form_data_file_with_headers():
     data = mitmproxy2swagger_e2e_test(
         "testdata/form_data_flows",
