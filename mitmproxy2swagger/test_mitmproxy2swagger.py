@@ -68,6 +68,22 @@ def test_mitmproxy2swagger_generates_swagger_from_har_file_with_form_data():
     )
 
 
+def test_mitmproxy2swagger_keeps_the_observed_status_for_non_json_responses():
+    # Regression test for https://github.com/alufers/mitmproxy2swagger/issues/176
+    # A response body that is not JSON or msgpack used to fall back to a hardcoded 200 OK,
+    # so a captured 400 showed up as a successful response in the generated schema.
+    data = mitmproxy2swagger_e2e_test(
+        "testdata/non_json_error_har.har",
+        "https://httpbin.org/",
+    )
+    assert data is not None
+
+    responses = get_nested_key(data, "paths./status/{id}.get.responses")
+    assert responses is not None
+    assert "200" not in responses
+    assert responses["400"]["description"] == "Bad Request"
+
+
 def test_mitmproxy2swagger_generates_swagger_from_mitmproxy_flow_file_with_generic_keys():
     data = mitmproxy2swagger_e2e_test(
         "testdata/generic_keys_flows",

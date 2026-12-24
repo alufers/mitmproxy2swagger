@@ -343,14 +343,12 @@ def main(override_args: Sequence[str] | None = None):
                 and len(swagger["paths"][path_template_to_set][method]["responses"])
                 == 0
             ):
-                # add a default response if there were no responses detected,
+                # add the observed response if it has no parseable body,
                 # this is for compliance with the OpenAPI spec
-                content_type = (
-                    req.get_response_headers().get("content-type") or "text/plain"
-                )
-
-                swagger["paths"][path_template_to_set][method]["responses"]["200"] = {
-                    "description": "OK",
+                swagger["paths"][path_template_to_set][method]["responses"][
+                    str(status)
+                ] = {
+                    "description": req.get_response_reason() or f"HTTP {status}",
                     "content": {},
                 }
 
